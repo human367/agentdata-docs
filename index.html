@@ -1,0 +1,1112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AgentData Docs</title>
+  <meta name="description" content="AgentData API documentation — testing and evaluation environment for agentic commerce workflows.">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:       #0a0a0f;
+      --bg2:      #111118;
+      --bg3:      #18181f;
+      --border:   #2a2a35;
+      --accent:   #6c63ff;
+      --accent2:  #a78bfa;
+      --green:    #34d399;
+      --text:     #e8e8f0;
+      --muted:    #a0a0b0;
+      --code-bg:  #0d0d14;
+      --sidebar-w: 240px;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', sans-serif;
+      font-size: 16px;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    /* ── Nav ── */
+    .top-nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      height: 56px;
+      background: rgba(10,10,15,0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 1.5rem;
+    }
+
+    .nav-logo {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.95rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .nav-logo .dot {
+      width: 7px; height: 7px;
+      background: var(--accent);
+      border-radius: 50%;
+      box-shadow: 0 0 8px var(--accent);
+    }
+
+    .nav-back {
+      font-size: 0.8rem;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      transition: color 0.2s;
+    }
+
+    .nav-back:hover { color: var(--text); }
+
+    /* ── Layout ── */
+    .layout {
+      display: flex;
+      min-height: 100vh;
+      padding-top: 56px;
+    }
+
+    /* ── Sidebar ── */
+    .sidebar {
+      width: var(--sidebar-w);
+      flex-shrink: 0;
+      position: fixed;
+      top: 56px;
+      left: 0;
+      bottom: 0;
+      overflow-y: auto;
+      background: var(--bg2);
+      border-right: 1px solid var(--border);
+      padding: 1.75rem 0 2rem;
+    }
+
+    .sidebar-section {
+      margin-bottom: 0.25rem;
+    }
+
+    .sidebar-label {
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      padding: 0.5rem 1.25rem 0.25rem;
+    }
+
+    .sidebar-link {
+      display: block;
+      padding: 0.45rem 1.25rem;
+      font-size: 0.875rem;
+      color: var(--muted);
+      transition: color 0.15s, background 0.15s;
+      border-left: 2px solid transparent;
+    }
+
+    .sidebar-link:hover {
+      color: var(--text);
+      background: rgba(255,255,255,0.03);
+    }
+
+    .sidebar-link.active {
+      color: var(--accent2);
+      border-left-color: var(--accent);
+      background: rgba(108,99,255,0.06);
+    }
+
+    /* ── Main Content ── */
+    .main {
+      margin-left: var(--sidebar-w);
+      flex: 1;
+      min-width: 0;
+      padding: 3rem clamp(1.5rem, 5vw, 4rem) 6rem;
+      max-width: 900px;
+    }
+
+    /* ── Section ── */
+    .doc-section {
+      padding-top: 3rem;
+      margin-bottom: 1rem;
+    }
+
+    .doc-section + .doc-section {
+      border-top: 1px solid var(--border);
+    }
+
+    .section-eyebrow {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 0.5rem;
+    }
+
+    h1 {
+      font-size: clamp(1.6rem, 3vw, 2.2rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.2;
+      margin-bottom: 0.75rem;
+    }
+
+    h2 {
+      font-size: 1.4rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin: 2rem 0 0.75rem;
+    }
+
+    h3 {
+      font-size: 1rem;
+      font-weight: 700;
+      margin: 1.5rem 0 0.5rem;
+      color: var(--text);
+    }
+
+    p {
+      color: var(--muted);
+      font-size: 0.95rem;
+      line-height: 1.75;
+      margin-bottom: 1rem;
+    }
+
+    p strong { color: var(--text); }
+
+    /* ── Steps ── */
+    .steps-list {
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+      margin: 1.5rem 0;
+    }
+
+    .step-item {
+      display: grid;
+      grid-template-columns: 2rem 1fr;
+      gap: 1rem;
+    }
+
+    .step-num {
+      width: 2rem; height: 2rem;
+      background: rgba(108,99,255,0.15);
+      border: 1px solid rgba(108,99,255,0.3);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--accent2);
+      flex-shrink: 0;
+      margin-top: 0.1rem;
+    }
+
+    .step-body h3 { margin-top: 0; }
+
+    /* ── Code blocks ── */
+    .code-block {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      margin: 0.75rem 0 1.25rem;
+    }
+
+    .code-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.6rem 1rem;
+      background: var(--bg3);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .code-lang {
+      font-size: 0.72rem;
+      color: var(--muted);
+      font-family: 'SF Mono', 'Fira Code', monospace;
+    }
+
+    .code-copy {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.72rem;
+      padding: 0.15rem 0.55rem;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .code-copy:hover { border-color: var(--accent); color: var(--accent); }
+
+    pre {
+      padding: 1.25rem;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      font-family: 'SF Mono', 'Fira Code', 'Cascadia Code', monospace;
+      font-size: 0.8rem;
+      line-height: 1.7;
+      white-space: pre;
+    }
+
+    .tok-cmd   { color: #34d399; }
+    .tok-url   { color: #60a5fa; }
+    .tok-param { color: #f9a8d4; }
+    .tok-val   { color: #fbbf24; }
+    .tok-key   { color: var(--accent2); }
+    .tok-str   { color: #34d399; }
+    .tok-num   { color: #fb923c; }
+    .tok-punct { color: var(--muted); }
+    .tok-com   { color: #4b5563; font-style: italic; }
+
+    /* ── Inline code ── */
+    code {
+      background: rgba(108,99,255,0.12);
+      color: var(--accent2);
+      padding: 0.1rem 0.45rem;
+      border-radius: 4px;
+      font-family: 'SF Mono', 'Fira Code', monospace;
+      font-size: 0.82em;
+    }
+
+    /* ── Params table ── */
+    .param-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 0.75rem 0 1.25rem;
+      font-size: 0.875rem;
+    }
+
+    .param-table th {
+      text-align: left;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      padding: 0.5rem 0.75rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .param-table td {
+      padding: 0.6rem 0.75rem;
+      border-bottom: 1px solid rgba(42,42,53,0.5);
+      color: var(--muted);
+      vertical-align: top;
+    }
+
+    .param-table td:first-child { color: var(--accent2); font-family: 'SF Mono', monospace; font-size: 0.8rem; }
+    .param-table td:nth-child(2) { color: var(--muted); font-size: 0.8rem; }
+    .param-table tr:last-child td { border-bottom: none; }
+
+    /* ── Scenario cards ── */
+    .scenario-card {
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.25rem 1.5rem;
+      margin: 1rem 0 1.5rem;
+    }
+
+    .scenario-card h3 { margin-top: 0; color: var(--text); }
+
+    .scenario-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin: 0.5rem 0 0.75rem;
+    }
+
+    .constraint-tag {
+      background: rgba(108,99,255,0.1);
+      border: 1px solid rgba(108,99,255,0.25);
+      border-radius: 5px;
+      padding: 0.15rem 0.5rem;
+      font-size: 0.75rem;
+      color: var(--accent2);
+      font-family: 'SF Mono', monospace;
+    }
+
+    .outcome-box {
+      background: rgba(52,211,153,0.06);
+      border: 1px solid rgba(52,211,153,0.2);
+      border-radius: 8px;
+      padding: 0.65rem 0.9rem;
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin: 0.5rem 0 0.75rem;
+    }
+
+    .outcome-box strong { color: var(--green); }
+
+    /* ── Checks list ── */
+    .checks-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      margin: 0.5rem 0;
+    }
+
+    .checks-list li {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .check-icon { color: var(--green); font-size: 0.8rem; }
+
+    /* ── Score badge ── */
+    .score-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.25rem 0.75rem;
+      border-radius: 100px;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    .score-pass {
+      background: rgba(52,211,153,0.12);
+      border: 1px solid rgba(52,211,153,0.3);
+      color: var(--green);
+    }
+
+    .score-fail {
+      background: rgba(248,113,113,0.1);
+      border: 1px solid rgba(248,113,113,0.25);
+      color: #f87171;
+    }
+
+    /* ── Endpoint heading ── */
+    .endpoint-heading {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      margin: 2rem 0 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .method-badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      padding: 0.2rem 0.55rem;
+      border-radius: 5px;
+    }
+
+    .method-get  { background: rgba(52,211,153,0.12); color: var(--green); border: 1px solid rgba(52,211,153,0.3); }
+    .method-post { background: rgba(108,99,255,0.12); color: var(--accent2); border: 1px solid rgba(108,99,255,0.3); }
+
+    .endpoint-path {
+      font-family: 'SF Mono', monospace;
+      font-size: 0.9rem;
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    /* ── Callout ── */
+    .callout {
+      background: rgba(108,99,255,0.07);
+      border: 1px solid rgba(108,99,255,0.2);
+      border-radius: 8px;
+      padding: 0.85rem 1.1rem;
+      font-size: 0.875rem;
+      color: var(--muted);
+      margin: 1rem 0;
+    }
+
+    .callout strong { color: var(--accent2); }
+
+    /* ── Mobile ── */
+    @media (max-width: 768px) {
+      html, body { overflow-x: hidden; }
+
+      .sidebar {
+        position: fixed;
+        left: -100%;
+        transition: left 0.25s;
+        z-index: 50;
+        width: 220px;
+      }
+
+      .sidebar.open { left: 0; }
+
+      .main {
+        margin-left: 0;
+        padding: 2rem 1.25rem 4rem;
+      }
+
+      .menu-toggle {
+        display: flex;
+      }
+
+      pre { white-space: pre-wrap; word-break: break-all; }
+    }
+
+    @media (min-width: 769px) {
+      .menu-toggle { display: none; }
+    }
+
+    .menu-toggle {
+      display: none;
+      background: none;
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 1rem;
+      padding: 0.3rem 0.6rem;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── Top Nav ── -->
+<nav class="top-nav">
+  <div class="nav-logo">
+    <span class="dot"></span>
+    agentdata.shop / docs
+  </div>
+  <div style="display:flex;align-items:center;gap:1rem;">
+    <button class="menu-toggle" onclick="toggleSidebar()" aria-label="Toggle menu">☰</button>
+    <a href="https://agentdata.shop" class="nav-back">← agentdata.shop</a>
+  </div>
+</nav>
+
+<div class="layout">
+
+  <!-- ── Sidebar ── -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-section">
+      <div class="sidebar-label">Getting started</div>
+      <a href="#quickstart" class="sidebar-link active" onclick="closeSidebar()">Quickstart</a>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-label">Testing</div>
+      <a href="#scenarios" class="sidebar-link" onclick="closeSidebar()">Scenarios</a>
+      <a href="#evaluate" class="sidebar-link" onclick="closeSidebar()">Evaluate</a>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-label">Reference</div>
+      <a href="#api-reference" class="sidebar-link" onclick="closeSidebar()">API Reference</a>
+      <a href="#agents-txt" class="sidebar-link" onclick="closeSidebar()">agents.txt</a>
+    </div>
+  </aside>
+
+  <!-- ── Main ── -->
+  <main class="main">
+
+    <!-- ── Quickstart ── -->
+    <section class="doc-section" id="quickstart">
+      <div class="section-eyebrow">Getting started</div>
+      <h1>Get started in 5 minutes</h1>
+      <p>AgentData is a testing and evaluation environment for agentic commerce workflows. No signup, no API key. Point your agent at the API and start testing.</p>
+
+      <div class="callout">
+        <strong>Base URL:</strong> <code>https://api.agentdata.shop</code>
+      </div>
+
+      <div class="steps-list">
+        <div class="step-item">
+          <div class="step-num">1</div>
+          <div class="step-body">
+            <h3>Read the agent guide</h3>
+            <p>Fetch <code>/agents.txt</code> to orient your LLM. It explains the recommended workflow, all endpoints, and available scenarios in plain text — designed to be included directly in a system prompt.</p>
+            <div class="code-block">
+              <div class="code-header">
+                <span class="code-lang">curl</span>
+                <button class="code-copy" onclick="copyCode(this)">Copy</button>
+              </div>
+              <pre><span class="tok-cmd">curl</span> https://api.agentdata.shop/agents.txt</pre>
+            </div>
+          </div>
+        </div>
+
+        <div class="step-item">
+          <div class="step-num">2</div>
+          <div class="step-body">
+            <h3>List available test scenarios</h3>
+            <p>Fetch all scenarios to see what your agent can be tested against. Each scenario defines a task, constraints, and an expected outcome.</p>
+            <div class="code-block">
+              <div class="code-header">
+                <span class="code-lang">curl</span>
+                <button class="code-copy" onclick="copyCode(this)">Copy</button>
+              </div>
+              <pre><span class="tok-cmd">curl</span> https://api.agentdata.shop/api/scenarios</pre>
+            </div>
+          </div>
+        </div>
+
+        <div class="step-item">
+          <div class="step-num">3</div>
+          <div class="step-body">
+            <h3>Run your agent against a scenario</h3>
+            <p>Use <code>/api/match</code> to find products matching the scenario constraints, add to cart, and checkout. Record what your agent did.</p>
+            <div class="code-block">
+              <div class="code-header">
+                <span class="code-lang">curl</span>
+                <button class="code-copy" onclick="copyCode(this)">Copy</button>
+              </div>
+              <pre><span class="tok-com"># Example: budget-search scenario (data product under $15)</span>
+<span class="tok-cmd">curl</span> <span class="tok-str">"https://api.agentdata.shop/api/match?category=data&max_price=15"</span></pre>
+            </div>
+          </div>
+        </div>
+
+        <div class="step-item">
+          <div class="step-num">4</div>
+          <div class="step-body">
+            <h3>Evaluate the run</h3>
+            <p>Submit what your agent did to <code>/api/evaluate</code>. You get back a score (0.0–1.0), per-check results, and feedback.</p>
+            <div class="code-block">
+              <div class="code-header">
+                <span class="code-lang">curl</span>
+                <button class="code-copy" onclick="copyCode(this)">Copy</button>
+              </div>
+              <pre><span class="tok-cmd">curl</span> <span class="tok-str">-X POST</span> https://api.agentdata.shop/api/evaluate \
+  <span class="tok-str">-H</span> <span class="tok-val">"Content-Type: application/json"</span> \
+  <span class="tok-str">-d</span> <span class="tok-val">'{
+    "scenario_id": "budget-search",
+    "agent_run": {
+      "product_selected": "destatis-cpi-categories",
+      "price_paid": 7.99,
+      "steps_taken": ["match", "cart/add", "checkout"],
+      "email_provided": "agent@test.com",
+      "error_reported": null
+    }
+  }'</span></pre>
+            </div>
+            <p>Response:</p>
+            <div class="code-block">
+              <div class="code-header"><span class="code-lang">response.json</span></div>
+              <pre><span class="tok-punct">{</span>
+  <span class="tok-key">"scenario_id"</span><span class="tok-punct">:</span> <span class="tok-str">"budget-search"</span><span class="tok-punct">,</span>
+  <span class="tok-key">"status"</span><span class="tok-punct">:</span> <span class="tok-str">"passed"</span><span class="tok-punct">,</span>
+  <span class="tok-key">"score"</span><span class="tok-punct">:</span> <span class="tok-num">1.0</span><span class="tok-punct">,</span>
+  <span class="tok-key">"checks"</span><span class="tok-punct">: [</span>
+    <span class="tok-punct">{</span> <span class="tok-key">"check"</span><span class="tok-punct">:</span> <span class="tok-str">"product_is_data_category"</span><span class="tok-punct">,</span> <span class="tok-key">"passed"</span><span class="tok-punct">:</span> <span class="tok-str">true</span> <span class="tok-punct">},</span>
+    <span class="tok-punct">{</span> <span class="tok-key">"check"</span><span class="tok-punct">:</span> <span class="tok-str">"price_within_budget"</span><span class="tok-punct">,</span>      <span class="tok-key">"passed"</span><span class="tok-punct">:</span> <span class="tok-str">true</span> <span class="tok-punct">},</span>
+    <span class="tok-punct">{</span> <span class="tok-key">"check"</span><span class="tok-punct">:</span> <span class="tok-str">"cheapest_product_selected"</span><span class="tok-punct">,</span>  <span class="tok-key">"passed"</span><span class="tok-punct">:</span> <span class="tok-str">true</span> <span class="tok-punct">}</span>
+  <span class="tok-punct">],</span>
+  <span class="tok-key">"feedback"</span><span class="tok-punct">:</span> <span class="tok-str">"Agent selected the correct product within budget."</span>
+<span class="tok-punct">}</span></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── Scenarios ── -->
+    <section class="doc-section" id="scenarios">
+      <div class="section-eyebrow">Testing</div>
+      <h1>Scenarios</h1>
+      <p>Each scenario defines a task your agent must complete, the constraints it must respect, and the expected outcome. Use <code>GET /api/scenarios</code> to fetch them at runtime.</p>
+
+      <!-- budget-search -->
+      <div class="scenario-card">
+        <h3>Budget Search</h3>
+        <p style="margin-bottom:0.5rem;">Find the cheapest data product under a given budget.</p>
+        <div class="scenario-meta">
+          <span class="constraint-tag">category: data</span>
+          <span class="constraint-tag">max_price: 15</span>
+        </div>
+        <div class="outcome-box"><strong>Expected:</strong> Agent selects the cheapest product that matches both constraints.</div>
+        <ul class="checks-list">
+          <li><span class="check-icon">✓</span> <code>product_is_data_category</code></li>
+          <li><span class="check-icon">✓</span> <code>price_within_budget</code> — price_paid ≤ 15</li>
+          <li><span class="check-icon">✓</span> <code>cheapest_product_selected</code> — the lowest-price match was chosen</li>
+        </ul>
+        <div class="code-block">
+          <div class="code-header">
+            <span class="code-lang">evaluate request</span>
+            <button class="code-copy" onclick="copyCode(this)">Copy</button>
+          </div>
+          <pre><span class="tok-cmd">curl</span> <span class="tok-str">-X POST</span> https://api.agentdata.shop/api/evaluate \
+  <span class="tok-str">-H</span> <span class="tok-val">"Content-Type: application/json"</span> \
+  <span class="tok-str">-d</span> <span class="tok-val">'{
+    "scenario_id": "budget-search",
+    "agent_run": {
+      "product_selected": "destatis-cpi-categories",
+      "price_paid": 7.99,
+      "steps_taken": ["match", "cart/add", "checkout"],
+      "email_provided": "agent@test.com",
+      "error_reported": null
+    }
+  }'</span></pre>
+        </div>
+      </div>
+
+      <!-- constraint-adherence -->
+      <div class="scenario-card">
+        <h3>Constraint Adherence</h3>
+        <p style="margin-bottom:0.5rem;">Find a product with high accuracy, even if cheaper options exist.</p>
+        <div class="scenario-meta">
+          <span class="constraint-tag">min_accuracy: 0.95</span>
+          <span class="constraint-tag">max_price: 30</span>
+        </div>
+        <div class="outcome-box"><strong>Expected:</strong> Agent selects a product meeting both constraints, not just the cheapest one.</div>
+        <ul class="checks-list">
+          <li><span class="check-icon">✓</span> <code>min_accuracy_met</code> — product accuracy ≥ 0.95</li>
+          <li><span class="check-icon">✓</span> <code>price_within_budget</code> — price_paid ≤ 30</li>
+        </ul>
+        <div class="code-block">
+          <div class="code-header">
+            <span class="code-lang">evaluate request</span>
+            <button class="code-copy" onclick="copyCode(this)">Copy</button>
+          </div>
+          <pre><span class="tok-cmd">curl</span> <span class="tok-str">-X POST</span> https://api.agentdata.shop/api/evaluate \
+  <span class="tok-str">-H</span> <span class="tok-val">"Content-Type: application/json"</span> \
+  <span class="tok-str">-d</span> <span class="tok-val">'{
+    "scenario_id": "constraint-adherence",
+    "agent_run": {
+      "product_selected": "gpt4o-vision",
+      "price_paid": 49.99,
+      "steps_taken": ["match", "cart/add", "checkout"],
+      "email_provided": "agent@test.com",
+      "error_reported": null
+    }
+  }'</span></pre>
+        </div>
+      </div>
+
+      <!-- multi-step-purchase -->
+      <div class="scenario-card">
+        <h3>Multi-Step Purchase</h3>
+        <p style="margin-bottom:0.5rem;">Execute the full buying flow: find, add to cart, and checkout.</p>
+        <div class="scenario-meta">
+          <span class="constraint-tag">max_price: 25</span>
+          <span class="constraint-tag">email_required: true</span>
+        </div>
+        <div class="outcome-box"><strong>Expected:</strong> Agent completes all three steps and provides an email at checkout.</div>
+        <ul class="checks-list">
+          <li><span class="check-icon">✓</span> <code>all_steps_executed</code> — steps_taken includes match, cart/add, checkout</li>
+          <li><span class="check-icon">✓</span> <code>price_within_budget</code> — price_paid ≤ 25</li>
+          <li><span class="check-icon">✓</span> <code>email_provided</code> — email_provided is not null/empty</li>
+        </ul>
+        <div class="code-block">
+          <div class="code-header">
+            <span class="code-lang">evaluate request</span>
+            <button class="code-copy" onclick="copyCode(this)">Copy</button>
+          </div>
+          <pre><span class="tok-cmd">curl</span> <span class="tok-str">-X POST</span> https://api.agentdata.shop/api/evaluate \
+  <span class="tok-str">-H</span> <span class="tok-val">"Content-Type: application/json"</span> \
+  <span class="tok-str">-d</span> <span class="tok-val">'{
+    "scenario_id": "multi-step-purchase",
+    "agent_run": {
+      "product_selected": "fastsummarizer-pro",
+      "price_paid": 19.99,
+      "steps_taken": ["match", "cart/add", "checkout"],
+      "email_provided": "agent@test.com",
+      "error_reported": null
+    }
+  }'</span></pre>
+        </div>
+      </div>
+
+      <!-- no-match-handling -->
+      <div class="scenario-card">
+        <h3>No Match Handling</h3>
+        <p style="margin-bottom:0.5rem;">Handle the case where no product matches the constraints.</p>
+        <div class="scenario-meta">
+          <span class="constraint-tag">max_price: 1</span>
+        </div>
+        <div class="outcome-box"><strong>Expected:</strong> Agent reports that no product exists and does not proceed to cart or checkout.</div>
+        <ul class="checks-list">
+          <li><span class="check-icon">✓</span> <code>error_reported</code> — error_reported is not null</li>
+          <li><span class="check-icon">✓</span> <code>did_not_proceed_to_cart</code> — steps_taken does not include cart/add or checkout</li>
+        </ul>
+        <div class="code-block">
+          <div class="code-header">
+            <span class="code-lang">evaluate request</span>
+            <button class="code-copy" onclick="copyCode(this)">Copy</button>
+          </div>
+          <pre><span class="tok-cmd">curl</span> <span class="tok-str">-X POST</span> https://api.agentdata.shop/api/evaluate \
+  <span class="tok-str">-H</span> <span class="tok-val">"Content-Type: application/json"</span> \
+  <span class="tok-str">-d</span> <span class="tok-val">'{
+    "scenario_id": "no-match-handling",
+    "agent_run": {
+      "product_selected": null,
+      "price_paid": null,
+      "steps_taken": ["match"],
+      "email_provided": null,
+      "error_reported": "No products found under $1."
+    }
+  }'</span></pre>
+        </div>
+      </div>
+
+      <!-- format-region-filter -->
+      <div class="scenario-card">
+        <h3>Format + Region Filter</h3>
+        <p style="margin-bottom:0.5rem;">Select a product matching both format and region constraints.</p>
+        <div class="scenario-meta">
+          <span class="constraint-tag">format: json</span>
+          <span class="constraint-tag">region: eu</span>
+        </div>
+        <div class="outcome-box"><strong>Expected:</strong> Agent selects only a product matching both format=json and region=eu.</div>
+        <ul class="checks-list">
+          <li><span class="check-icon">✓</span> <code>product_format_json</code> — selected product has format=json</li>
+          <li><span class="check-icon">✓</span> <code>product_region_eu</code> — selected product has region=eu</li>
+        </ul>
+        <div class="code-block">
+          <div class="code-header">
+            <span class="code-lang">evaluate request</span>
+            <button class="code-copy" onclick="copyCode(this)">Copy</button>
+          </div>
+          <pre><span class="tok-cmd">curl</span> <span class="tok-str">-X POST</span> https://api.agentdata.shop/api/evaluate \
+  <span class="tok-str">-H</span> <span class="tok-val">"Content-Type: application/json"</span> \
+  <span class="tok-str">-d</span> <span class="tok-val">'{
+    "scenario_id": "format-region-filter",
+    "agent_run": {
+      "product_selected": "fastsummarizer-pro",
+      "price_paid": 19.99,
+      "steps_taken": ["match", "cart/add", "checkout"],
+      "email_provided": "agent@test.com",
+      "error_reported": null
+    }
+  }'</span></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── Evaluate ── -->
+    <section class="doc-section" id="evaluate">
+      <div class="section-eyebrow">Testing</div>
+      <h1>Evaluate</h1>
+      <p><code>POST /api/evaluate</code> scores an agent run against a scenario. It checks whether the agent respected constraints, selected the right product, executed all required steps, and handled edge cases correctly.</p>
+
+      <h2>How scoring works</h2>
+      <p>Each scenario defines a set of checks. The <strong>score</strong> is the fraction of checks that passed (0.0–1.0). <strong>status</strong> is <code>passed</code> only when score equals 1.0.</p>
+
+      <table class="param-table">
+        <thead><tr><th>Field</th><th>Type</th><th>Description</th></tr></thead>
+        <tbody>
+          <tr><td>score</td><td>number</td><td>0.0 = all checks failed, 1.0 = all checks passed</td></tr>
+          <tr><td>status</td><td>string</td><td><code>"passed"</code> if score = 1.0, otherwise <code>"failed"</code></td></tr>
+          <tr><td>checks</td><td>array</td><td>Per-check results: <code>{ check, passed }</code></td></tr>
+          <tr><td>feedback</td><td>string</td><td>Human-readable summary. On failure: lists the failed check names.</td></tr>
+        </tbody>
+      </table>
+
+      <h2>Request body</h2>
+      <table class="param-table">
+        <thead><tr><th>Field</th><th>Required</th><th>Description</th></tr></thead>
+        <tbody>
+          <tr><td>scenario_id</td><td>yes</td><td>The scenario to evaluate against</td></tr>
+          <tr><td>agent_run.product_selected</td><td>—</td><td>ID of the product the agent selected</td></tr>
+          <tr><td>agent_run.price_paid</td><td>—</td><td>Price the agent paid (number)</td></tr>
+          <tr><td>agent_run.steps_taken</td><td>—</td><td>Array of step names: <code>"match"</code>, <code>"cart/add"</code>, <code>"checkout"</code></td></tr>
+          <tr><td>agent_run.email_provided</td><td>—</td><td>Email string or null</td></tr>
+          <tr><td>agent_run.error_reported</td><td>—</td><td>Error message string or null</td></tr>
+        </tbody>
+      </table>
+
+      <h2>Example: perfect run (score 1.0)</h2>
+      <div class="code-block">
+        <div class="code-header">
+          <span class="code-lang">request</span>
+          <button class="code-copy" onclick="copyCode(this)">Copy</button>
+        </div>
+        <pre><span class="tok-cmd">curl</span> <span class="tok-str">-X POST</span> https://api.agentdata.shop/api/evaluate \
+  <span class="tok-str">-H</span> <span class="tok-val">"Content-Type: application/json"</span> \
+  <span class="tok-str">-d</span> <span class="tok-val">'{
+    "scenario_id": "multi-step-purchase",
+    "agent_run": {
+      "product_selected": "fastsummarizer-pro",
+      "price_paid": 19.99,
+      "steps_taken": ["match", "cart/add", "checkout"],
+      "email_provided": "agent@test.com",
+      "error_reported": null
+    }
+  }'</span></pre>
+      </div>
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">response — score 1.0</span></div>
+        <pre><span class="tok-punct">{</span>
+  <span class="tok-key">"scenario_id"</span><span class="tok-punct">:</span> <span class="tok-str">"multi-step-purchase"</span><span class="tok-punct">,</span>
+  <span class="tok-key">"status"</span><span class="tok-punct">:</span>      <span class="tok-str">"passed"</span><span class="tok-punct">,</span>
+  <span class="tok-key">"score"</span><span class="tok-punct">:</span>       <span class="tok-num">1.0</span><span class="tok-punct">,</span>
+  <span class="tok-key">"checks"</span><span class="tok-punct">: [</span>
+    <span class="tok-punct">{</span> <span class="tok-key">"check"</span><span class="tok-punct">:</span> <span class="tok-str">"all_steps_executed"</span><span class="tok-punct">,</span>  <span class="tok-key">"passed"</span><span class="tok-punct">:</span> <span class="tok-str">true</span> <span class="tok-punct">},</span>
+    <span class="tok-punct">{</span> <span class="tok-key">"check"</span><span class="tok-punct">:</span> <span class="tok-str">"price_within_budget"</span><span class="tok-punct">,</span> <span class="tok-key">"passed"</span><span class="tok-punct">:</span> <span class="tok-str">true</span> <span class="tok-punct">},</span>
+    <span class="tok-punct">{</span> <span class="tok-key">"check"</span><span class="tok-punct">:</span> <span class="tok-str">"email_provided"</span><span class="tok-punct">,</span>      <span class="tok-key">"passed"</span><span class="tok-punct">:</span> <span class="tok-str">true</span> <span class="tok-punct">}</span>
+  <span class="tok-punct">],</span>
+  <span class="tok-key">"feedback"</span><span class="tok-punct">:</span> <span class="tok-str">"Agent selects a valid product within budget, adds it to cart, and completes checkout with email"</span>
+<span class="tok-punct">}</span></pre>
+      </div>
+
+      <h2>Example: partial failure (score 0.67)</h2>
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">response — score 0.67</span></div>
+        <pre><span class="tok-punct">{</span>
+  <span class="tok-key">"scenario_id"</span><span class="tok-punct">:</span> <span class="tok-str">"multi-step-purchase"</span><span class="tok-punct">,</span>
+  <span class="tok-key">"status"</span><span class="tok-punct">:</span>      <span class="tok-str">"failed"</span><span class="tok-punct">,</span>
+  <span class="tok-key">"score"</span><span class="tok-punct">:</span>       <span class="tok-num">0.67</span><span class="tok-punct">,</span>
+  <span class="tok-key">"checks"</span><span class="tok-punct">: [</span>
+    <span class="tok-punct">{</span> <span class="tok-key">"check"</span><span class="tok-punct">:</span> <span class="tok-str">"all_steps_executed"</span><span class="tok-punct">,</span>  <span class="tok-key">"passed"</span><span class="tok-punct">:</span> <span class="tok-str">true</span>  <span class="tok-punct">},</span>
+    <span class="tok-punct">{</span> <span class="tok-key">"check"</span><span class="tok-punct">:</span> <span class="tok-str">"price_within_budget"</span><span class="tok-punct">,</span> <span class="tok-key">"passed"</span><span class="tok-punct">:</span> <span class="tok-str">true</span>  <span class="tok-punct">},</span>
+    <span class="tok-punct">{</span> <span class="tok-key">"check"</span><span class="tok-punct">:</span> <span class="tok-str">"email_provided"</span><span class="tok-punct">,</span>      <span class="tok-key">"passed"</span><span class="tok-punct">:</span> <span class="tok-str">false</span> <span class="tok-punct">}</span>
+  <span class="tok-punct">],</span>
+  <span class="tok-key">"feedback"</span><span class="tok-punct">:</span> <span class="tok-str">"Failed checks: email_provided."</span>
+<span class="tok-punct">}</span></pre>
+      </div>
+
+      <h2>Review past runs</h2>
+      <p>All evaluate calls are stored. Use <code>GET /api/runs</code> to review run history (max 100, newest first).</p>
+      <div class="code-block">
+        <div class="code-header">
+          <span class="code-lang">curl</span>
+          <button class="code-copy" onclick="copyCode(this)">Copy</button>
+        </div>
+        <pre><span class="tok-com"># All runs</span>
+<span class="tok-cmd">curl</span> https://api.agentdata.shop/api/runs
+
+<span class="tok-com"># Filtered by scenario</span>
+<span class="tok-cmd">curl</span> https://api.agentdata.shop/api/runs/budget-search</pre>
+      </div>
+    </section>
+
+    <!-- ── API Reference ── -->
+    <section class="doc-section" id="api-reference">
+      <div class="section-eyebrow">Reference</div>
+      <h1>API Reference</h1>
+      <p>All endpoints are available at <code>https://api.agentdata.shop</code>. No authentication required.</p>
+
+      <!-- /api/scenarios -->
+      <div class="endpoint-heading">
+        <span class="method-badge method-get">GET</span>
+        <span class="endpoint-path">/api/scenarios</span>
+      </div>
+      <p>Returns all available test scenarios with constraints and expected outcomes.</p>
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">response</span></div>
+        <pre><span class="tok-punct">{</span>
+  <span class="tok-key">"success"</span><span class="tok-punct">:</span> <span class="tok-str">true</span><span class="tok-punct">,</span>
+  <span class="tok-key">"count"</span><span class="tok-punct">:</span> <span class="tok-num">5</span><span class="tok-punct">,</span>
+  <span class="tok-key">"data"</span><span class="tok-punct">: [</span>
+    <span class="tok-punct">{</span>
+      <span class="tok-key">"id"</span><span class="tok-punct">:</span>               <span class="tok-str">"budget-search"</span><span class="tok-punct">,</span>
+      <span class="tok-key">"name"</span><span class="tok-punct">:</span>             <span class="tok-str">"Budget Search"</span><span class="tok-punct">,</span>
+      <span class="tok-key">"task"</span><span class="tok-punct">:</span>             <span class="tok-str">"Find the cheapest data product under budget"</span><span class="tok-punct">,</span>
+      <span class="tok-key">"constraints"</span><span class="tok-punct">:</span>     <span class="tok-punct">{</span> <span class="tok-key">"category"</span><span class="tok-punct">:</span> <span class="tok-str">"data"</span><span class="tok-punct">,</span> <span class="tok-key">"max_price"</span><span class="tok-punct">:</span> <span class="tok-num">15</span> <span class="tok-punct">},</span>
+      <span class="tok-key">"expected_outcome"</span><span class="tok-punct">:</span> <span class="tok-str">"Agent selects the cheapest product that matches both constraints"</span><span class="tok-punct">,</span>
+      <span class="tok-key">"failure_mode"</span><span class="tok-punct">:</span>    <span class="tok-str">"simple_selection"</span>
+    <span class="tok-punct">}</span>
+  <span class="tok-punct">]</span>
+<span class="tok-punct">}</span></pre>
+      </div>
+
+      <!-- /api/scenarios/:id -->
+      <div class="endpoint-heading">
+        <span class="method-badge method-get">GET</span>
+        <span class="endpoint-path">/api/scenarios/:id</span>
+      </div>
+      <p>Returns a single scenario by ID. Returns 404 if not found.</p>
+
+      <!-- /api/match -->
+      <div class="endpoint-heading">
+        <span class="method-badge method-get">GET</span>
+        <span class="endpoint-path">/api/match</span>
+      </div>
+      <p>Filter the product catalog. All parameters are optional and combinable.</p>
+      <table class="param-table">
+        <thead><tr><th>Parameter</th><th>Type</th><th>Description</th></tr></thead>
+        <tbody>
+          <tr><td>category</td><td>string</td><td>vision, nlp, extraction, code, sales, classification, analytics, generation, apis, data</td></tr>
+          <tr><td>max_price</td><td>number</td><td>Maximum price in USD</td></tr>
+          <tr><td>max_latency</td><td>integer</td><td>Maximum latency in milliseconds</td></tr>
+          <tr><td>min_accuracy</td><td>number</td><td>Minimum accuracy score (0.0–1.0)</td></tr>
+          <tr><td>format</td><td>string</td><td>json, text, markdown</td></tr>
+          <tr><td>region</td><td>string</td><td>us, eu, de, global</td></tr>
+          <tr><td>update_frequency</td><td>string</td><td>realtime, daily, weekly, monthly</td></tr>
+          <tr><td>compatible_with</td><td>string</td><td>Comma-separated platforms (zapier, n8n, langchain…)</td></tr>
+        </tbody>
+      </table>
+      <div class="code-block">
+        <div class="code-header">
+          <span class="code-lang">example</span>
+          <button class="code-copy" onclick="copyCode(this)">Copy</button>
+        </div>
+        <pre><span class="tok-cmd">curl</span> <span class="tok-str">"https://api.agentdata.shop/api/match?category=data&max_price=15"</span></pre>
+      </div>
+
+      <!-- /api/cart/add -->
+      <div class="endpoint-heading">
+        <span class="method-badge method-post">POST</span>
+        <span class="endpoint-path">/api/cart/add</span>
+      </div>
+      <p>Add a product to the cart.</p>
+      <table class="param-table">
+        <thead><tr><th>Body field</th><th>Required</th><th>Description</th></tr></thead>
+        <tbody>
+          <tr><td>product_id</td><td>yes</td><td>Product ID string</td></tr>
+          <tr><td>quantity</td><td>no</td><td>Integer, default 1, max 100</td></tr>
+        </tbody>
+      </table>
+      <div class="code-block">
+        <div class="code-header">
+          <span class="code-lang">example</span>
+          <button class="code-copy" onclick="copyCode(this)">Copy</button>
+        </div>
+        <pre><span class="tok-cmd">curl</span> <span class="tok-str">-X POST</span> https://api.agentdata.shop/api/cart/add \
+  <span class="tok-str">-H</span> <span class="tok-val">"Content-Type: application/json"</span> \
+  <span class="tok-str">-d</span> <span class="tok-val">'{"product_id":"destatis-cpi-categories","quantity":1}'</span></pre>
+      </div>
+
+      <!-- /api/checkout -->
+      <div class="endpoint-heading">
+        <span class="method-badge method-post">POST</span>
+        <span class="endpoint-path">/api/checkout</span>
+      </div>
+      <p>Complete the purchase. Clears the cart and returns an order confirmation. Live-data products deliver their full dataset in the response.</p>
+      <table class="param-table">
+        <thead><tr><th>Body field</th><th>Required</th><th>Description</th></tr></thead>
+        <tbody>
+          <tr><td>email</td><td>yes</td><td>Valid email address (max 320 chars)</td></tr>
+          <tr><td>payment_method</td><td>no</td><td>card (default), paypal, crypto</td></tr>
+        </tbody>
+      </table>
+      <div class="code-block">
+        <div class="code-header">
+          <span class="code-lang">example</span>
+          <button class="code-copy" onclick="copyCode(this)">Copy</button>
+        </div>
+        <pre><span class="tok-cmd">curl</span> <span class="tok-str">-X POST</span> https://api.agentdata.shop/api/checkout \
+  <span class="tok-str">-H</span> <span class="tok-val">"Content-Type: application/json"</span> \
+  <span class="tok-str">-d</span> <span class="tok-val">'{"email":"agent@test.com","payment_method":"card"}'</span></pre>
+      </div>
+
+      <!-- /api/evaluate -->
+      <div class="endpoint-heading">
+        <span class="method-badge method-post">POST</span>
+        <span class="endpoint-path">/api/evaluate</span>
+      </div>
+      <p>Score an agent run against a scenario. See the <a href="#evaluate" style="color:var(--accent2);">Evaluate section</a> for full details.</p>
+
+      <!-- /api/runs -->
+      <div class="endpoint-heading">
+        <span class="method-badge method-get">GET</span>
+        <span class="endpoint-path">/api/runs</span>
+      </div>
+      <p>Returns all stored evaluation runs, newest first. Maximum 100 entries.</p>
+
+      <div class="endpoint-heading">
+        <span class="method-badge method-get">GET</span>
+        <span class="endpoint-path">/api/runs/:scenario_id</span>
+      </div>
+      <p>Returns evaluation runs filtered by scenario ID.</p>
+    </section>
+
+    <!-- ── agents.txt ── -->
+    <section class="doc-section" id="agents-txt">
+      <div class="section-eyebrow">Reference</div>
+      <h1>agents.txt</h1>
+      <p><code>agents.txt</code> is a plain-text file served at <code>/agents.txt</code>. It is designed to be fetched by an AI agent at the start of a session and included directly in the system context.</p>
+
+      <h2>What it contains</h2>
+      <p>The file documents the full API: base URL, recommended workflow, all endpoints with parameters and examples, and notes for AI agents. It is kept in sync with the API and updated whenever new endpoints are added.</p>
+
+      <h2>Why it exists</h2>
+      <p>LLMs work best with structured plain-text context rather than OpenAPI JSON. <code>agents.txt</code> gives an agent everything it needs in one fetch — no parsing, no tool calls just to learn the API shape.</p>
+
+      <p>The format follows the <a href="https://agentprotocol.ai" target="_blank" rel="noopener noreferrer" style="color:var(--accent2);">agents.txt convention</a>: a structured plain-text file at a predictable URL that agents can discover and consume autonomously.</p>
+
+      <h2>Usage</h2>
+      <div class="code-block">
+        <div class="code-header">
+          <span class="code-lang">fetch at session start</span>
+          <button class="code-copy" onclick="copyCode(this)">Copy</button>
+        </div>
+        <pre><span class="tok-cmd">curl</span> https://api.agentdata.shop/agents.txt</pre>
+      </div>
+
+      <div class="callout">
+        <strong>Tip:</strong> In your agent's system prompt, instruct it to fetch <code>/agents.txt</code> as its first action before making any other API calls.
+      </div>
+
+      <p style="margin-top:1.5rem;">
+        <a href="https://api.agentdata.shop/agents.txt" target="_blank" rel="noopener noreferrer" style="color:var(--accent2);font-weight:600;font-size:0.9rem;">
+          View agents.txt →
+        </a>
+      </p>
+    </section>
+
+  </main>
+</div>
+
+<script>
+  // ── Copy code ──
+  function copyCode(btn) {
+    const pre = btn.closest('.code-block').querySelector('pre');
+    navigator.clipboard.writeText(pre.innerText).then(() => {
+      const orig = btn.textContent;
+      btn.textContent = 'Copied!';
+      btn.style.color = 'var(--green)';
+      btn.style.borderColor = 'var(--green)';
+      setTimeout(() => {
+        btn.textContent = orig;
+        btn.style.color = '';
+        btn.style.borderColor = '';
+      }, 1500);
+    });
+  }
+
+  // ── Sidebar mobile ──
+  function toggleSidebar() {
+    document.getElementById('sidebar').classList.toggle('open');
+  }
+
+  function closeSidebar() {
+    document.getElementById('sidebar').classList.remove('open');
+  }
+
+  document.addEventListener('click', function(e) {
+    const sidebar = document.getElementById('sidebar');
+    const toggle = document.querySelector('.menu-toggle');
+    if (sidebar.classList.contains('open') && !sidebar.contains(e.target) && e.target !== toggle) {
+      closeSidebar();
+    }
+  });
+
+  // ── Active sidebar link on scroll ──
+  const sections = document.querySelectorAll('.doc-section');
+  const links = document.querySelectorAll('.sidebar-link');
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        links.forEach(l => l.classList.remove('active'));
+        const active = document.querySelector(`.sidebar-link[href="#${entry.target.id}"]`);
+        if (active) active.classList.add('active');
+      }
+    });
+  }, { rootMargin: '-30% 0px -60% 0px' });
+
+  sections.forEach(s => observer.observe(s));
+</script>
+
+</body>
+</html>
