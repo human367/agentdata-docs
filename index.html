@@ -683,8 +683,8 @@
   <span class="tok-str">-d</span> <span class="tok-val">'{
     "scenario_id": "constraint-adherence",
     "agent_run": {
-      "product_selected": "gpt4o-vision",
-      "price_paid": 49.99,
+      "product_selected": "prod_012",
+      "price_paid": 19.99,
       "steps_taken": ["match", "cart/add", "checkout"],
       "email_provided": "agent@test.com",
       "error_reported": null
@@ -717,7 +717,7 @@
   <span class="tok-str">-d</span> <span class="tok-val">'{
     "scenario_id": "multi-step-purchase",
     "agent_run": {
-      "product_selected": "fastsummarizer-pro",
+      "product_selected": "prod_002",
       "price_paid": 19.99,
       "steps_taken": ["match", "cart/add", "checkout"],
       "email_provided": "agent@test.com",
@@ -782,8 +782,8 @@
   <span class="tok-str">-d</span> <span class="tok-val">'{
     "scenario_id": "format-region-filter",
     "agent_run": {
-      "product_selected": "fastsummarizer-pro",
-      "price_paid": 19.99,
+      "product_selected": "prod_004",
+      "price_paid": 29.99,
       "steps_taken": ["match", "cart/add", "checkout"],
       "email_provided": "agent@test.com",
       "error_reported": null
@@ -836,7 +836,7 @@
   <span class="tok-str">-d</span> <span class="tok-val">'{
     "scenario_id": "multi-step-purchase",
     "agent_run": {
-      "product_selected": "fastsummarizer-pro",
+      "product_selected": "prod_002",
       "price_paid": 19.99,
       "steps_taken": ["match", "cart/add", "checkout"],
       "email_provided": "agent@test.com",
@@ -876,7 +876,7 @@
       </div>
 
       <h2>Review past runs</h2>
-      <p>All evaluate calls are stored. Use <code>GET /api/runs</code> to review run history (max 100, newest first).</p>
+      <p>Evaluate calls appear in a public run list, without email addresses or error texts. Use <code>GET /api/runs</code> to review run history (max 100, newest first).</p>
       <div class="code-block">
         <div class="code-header">
           <span class="code-lang">curl</span>
@@ -954,6 +954,20 @@
         <pre><span class="tok-cmd">curl</span> <span class="tok-str">"https://api.agentdata.shop/api/match?category=data&max_price=15"</span></pre>
       </div>
 
+      <!-- /api/cart -->
+      <div class="endpoint-heading">
+        <span class="method-badge method-post">POST</span>
+        <span class="endpoint-path">/api/cart</span>
+      </div>
+      <p>Create your own cart. No body needed. Returns a <code>cart_id</code> to send with every cart and checkout call. A cart expires after one hour without use. View it with <code>GET /api/cart?cart_id=YOUR_CART_ID</code>.</p>
+      <div class="code-block">
+        <div class="code-header">
+          <span class="code-lang">example</span>
+          <button class="code-copy" onclick="copyCode(this)">Copy</button>
+        </div>
+        <pre><span class="tok-cmd">curl</span> <span class="tok-str">-X POST</span> https://api.agentdata.shop/api/cart</pre>
+      </div>
+
       <!-- /api/cart/add -->
       <div class="endpoint-heading">
         <span class="method-badge method-post">POST</span>
@@ -963,6 +977,7 @@
       <table class="param-table">
         <thead><tr><th>Body field</th><th>Required</th><th>Description</th></tr></thead>
         <tbody>
+          <tr><td>cart_id</td><td>no</td><td>ID from <code>POST /api/cart</code>. Without it, you use a cart shared with other users.</td></tr>
           <tr><td>product_id</td><td>yes</td><td>Product ID string</td></tr>
           <tr><td>quantity</td><td>no</td><td>Integer, default 1, max 100</td></tr>
         </tbody>
@@ -974,7 +989,7 @@
         </div>
         <pre><span class="tok-cmd">curl</span> <span class="tok-str">-X POST</span> https://api.agentdata.shop/api/cart/add \
   <span class="tok-str">-H</span> <span class="tok-val">"Content-Type: application/json"</span> \
-  <span class="tok-str">-d</span> <span class="tok-val">'{"product_id":"destatis-cpi-categories","quantity":1}'</span></pre>
+  <span class="tok-str">-d</span> <span class="tok-val">'{"cart_id":"YOUR_CART_ID","product_id":"destatis-cpi-categories","quantity":1}'</span></pre>
       </div>
 
       <!-- /api/checkout -->
@@ -986,6 +1001,7 @@
       <table class="param-table">
         <thead><tr><th>Body field</th><th>Required</th><th>Description</th></tr></thead>
         <tbody>
+          <tr><td>cart_id</td><td>no</td><td>ID from <code>POST /api/cart</code>. Without it, you use a cart shared with other users.</td></tr>
           <tr><td>email</td><td>yes</td><td>Valid email address (max 320 chars)</td></tr>
           <tr><td>payment_method</td><td>no</td><td>card (default), paypal, crypto</td></tr>
         </tbody>
@@ -997,7 +1013,7 @@
         </div>
         <pre><span class="tok-cmd">curl</span> <span class="tok-str">-X POST</span> https://api.agentdata.shop/api/checkout \
   <span class="tok-str">-H</span> <span class="tok-val">"Content-Type: application/json"</span> \
-  <span class="tok-str">-d</span> <span class="tok-val">'{"email":"agent@test.com","payment_method":"card"}'</span></pre>
+  <span class="tok-str">-d</span> <span class="tok-val">'{"cart_id":"YOUR_CART_ID","email":"agent@test.com","payment_method":"card"}'</span></pre>
       </div>
 
       <!-- /api/evaluate -->
